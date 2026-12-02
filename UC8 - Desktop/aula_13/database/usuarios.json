@@ -1,0 +1,9 @@
+[
+    {
+        "id_usuario": "a982f6b6-bbca-4267-8e2b-d5f876ad1053",
+        "nome": "Administrador padrão",
+        "login": "admin",
+        "senha_hash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+        "papel": "Administrador"
+    }
+]

@@ -32,7 +32,7 @@ class Carrinho:
         return True
     
     def remover_ou_decrementar_produto(self, id_produto: str, quantidade: int = 1):
-        if id_produto not in self.itens:
+        if id_produto in self.itens:
             if self.itens[id_produto].quantidade <= quantidade:
                 del self.itens[id_produto]
             else:

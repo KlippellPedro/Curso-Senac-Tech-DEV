@@ -5,7 +5,7 @@ class Usuario:
         self.id_usuario = id_usuario
         self.nome = nome
         self.login = login
-        self.senha_hash = self._hash_senha(senha_plana)
+        self.senha_hash = self._criptografar_senha(senha_plana)
         self.papel=papel # Define o papel do usuário, que pode ser 'administrador' ou 'caixa', determinando seu nível de acesso no sistema.
     
     def _criptografar_senha(self, senha_plana: str) -> str:
@@ -20,7 +20,7 @@ class Usuario:
 
     def e_admin(self) -> bool:
         """Verifica se o usuário tem papel de administrador."""
-        return self.papel.lower == 'administrador'
+        return self.papel.lower() == 'administrador'
     """Retorna True se o papel do usuário for 'administrador', ignorando diferenças de maiúsculas e minúsculas."""
     
     def to_dict(self) -> dict:
