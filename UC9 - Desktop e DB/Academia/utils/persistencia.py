@@ -81,8 +81,8 @@ class Persistencia:
                 dados_por_tabela[nome]=[]
         produtos=dados_por_tabela.get("produtos", [])
         for venda in dados_por_tabela.get("vendas", []):
-            if not venda.get("produto_id")
-            produto=next((p for p in produtos if str(p.get("nome","")).casefold()==str(venda.get("produto_nome","")).casefold()), None)
+            if not venda.get("produto_id"):
+                produto=next((p for p in produtos if str(p.get("nome","")).casefold()==str(venda.get("produto_nome","")).casefold()), None)
             if produto:
                 venda["produto_id"]=produto.get("id")
         ordem=["alunos", "professores", "modalidades", "planos", "matriculas", "pagamentos", "despesas", "frequencias", "produtos", "vendas", "movimentacoes_estoque"]
@@ -104,11 +104,95 @@ class Persistencia:
                 if nome=="produtos":
                     colunas["quantidade_num"]=cls._numero(registro.get("quantidade",0))
                     colunas["estoque_minimo_num"]=cls._numero(registro.get("estoque_minimo",0))
-                nome=list(colunas)
+                nomes=list(colunas)
                 valores=(colunas[n] for n in nomes)
                 marcadores=",".join("?" for _ in nomes)
                 con.execute(f"INSERT OR IGNORE INTO {nome} ({','.join(nomes)}) VALUES ({marcadores})", valores)
 
     @staticmethod
     def _numero(valor):
-        
+        try:
+            return float(valor or 0).replace(",", ".")
+        except (TypeError, ValueError):
+            return 0.0
+    
+    @classmethod
+    @contextmanager
+    def transacao(cls):
+        """Agrupa operações em uma transação."""
+        con=cls._conectar()
+        try:
+            con.execute("BEGIN IMMEDIATE")
+            yield con
+            con.commit()
+        except Exception:
+            con.rollback()
+            raise
+        finally:
+            con.close()
+    
+    @classmethod
+    def listar(cls, nome):
+        """Retorna todos os registros de uma tabela como dicionários."""
+        cls.inicializar()
+        if nome not in COLECOES:
+            raise ValueError(f"Coleção desconhecida: {nome}")
+        with cls._conectar() as con:
+            linhas=con.execute(f"SELECT data_json FROM '{nome}' ORDER BY id").fetchall()
+            return [json.loads(linha["data_json"]) for linha in linhas]
+    
+    @classmethod
+    def obter(cls,nome):
+        cls.inicializar()
+        with cls._conectar() as con:
+            return int(con.execute(f"SELECT COALESCE(MAX(id), 0) +1 FROM '{nome}'").fetchone()[0])
+
+    @classmethod
+    def inserir(cls,nome,registro):
+        cls.inicializar()
+        if nome not in COLECOES:
+            raise ValueError(f"Coleção desconhecida: {nome}")
+        registro=dict(registro)
+        with cls.transacao() as con:
+            campos={"data_json": json.dumps(registro, ensure_ascii=False)}
+            for campo in RELACOES.get(nome, {}):
+                valor=registro.get(campo)
+                campos[campo]=int(valor) if valor not in (None,"") else None
+            if nome=="produtos":
+                campos["quantidade_num"]=cls._numero(registro.get("quantidade",0))
+                campos["estoque_minimo_num"]=cls._numero(registro.get("estoque_minimo",0))
+            nomes=list(campos)
+            cur=con.execute(f"INSERT INTO '{nome}' ({','.join(nomes)}) VALUES ({','.join('?' for _ in nomes)})", [campos[n] for n in nomes])
+            registro["id"]=cur.lastrowid
+            con.execute(f"UPDATE '{nome}' SET data_json=? WHERE id=?", (json.dumps(registro, ensure_ascii=False), cur.lastrowid))
+        return registro
+    
+    @classmethod
+    def atualizar(cls,nome,registro_id,novos_dados):
+        cls.inicializar()
+        if nome not in COLECOES:
+            raise ValueError(f"Coleção desconhecida: {nome}")
+        novos_dados=dict(novos_dados)
+        novos_dados["id"]=int(registro_id)
+        campos={"data_json": json.dumps(novos_dados, ensure_ascii=False)}
+        for campo in RELACOES.get(nome, {}):
+            valor=novos_dados.get(campo)
+            campos[campo]=int(valor) if valor not in (None,"") else None
+        if nome=="produtos":
+            campos["quantidade_num"]=cls._numero(novos_dados.get("quantidade",0))
+            campos["estoque_minimo_num"]=cls._numero(novos_dados.get("estoque_minimo",0))
+        with cls.transacao() as con:
+            nomes=list(campos)
+            cur=con.execute(f"UPDATE '{nome}' SET {','.join(f'{n}=?' for n in nomes)} WHERE id=?", [campos[n] for n in nomes]+[int(registro_id)])
+            return cur.rowcount > 0
+    
+    @classmethod
+    def excluir(cls,nome,registro_id):
+        cls.inicializar()
+        if nome not in COLECOES:
+            raise ValueError(f"Coleção desconhecida: {nome}")
+        with cls.transacao() as con:
+            cur=con.execute(f"DELETE FROM '{nome}' WHERE id=?", (int(registro_id),))
+            return cur.rowcount > 0
+
+Persistencia.inicializar()
