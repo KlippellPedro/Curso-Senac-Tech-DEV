@@ -1,0 +1,44 @@
+O que foi implementado
+
+1. Migração de JSON para SQLite
+- Criação automática do banco database/ct_fight_pro.db.
+- Importação dos dados dos arquivos JSON na primeira inicialização, preservando os IDs quando possível.
+- Chaves estrangeiras para reforçar os vínculos entre alunos, matrículas, pagamentos, frequência, produtos e vendas.
+- Transações para operações relacionadas, como criar uma matrícula e sua primeira cobrança.
+
+
+
+
+2. Ficha completa do aluno
+Novo menu Ficha do aluno, reunindo cadastro, matrícula atual, histórico de matrículas e planos, pagamentos e frequência em uma única tela.
+
+
+
+
+3. Vendas integradas ao estoque
+- Seleção de produtos cadastrados.
+- Cálculo do valor da venda pelo preço do produto.
+- Bloqueio de vendas com estoque insuficiente.
+- Baixa automática da quantidade e registro da movimentação.
+- Estorno do estoque ao excluir uma venda.
+Para preservar a integridade, uma venda existente não pode ser editada diretamente: é necessário excluí-la e registrá-la novamente.
+
+
+
+
+4. Novos relatórios gerenciais
+O menu Relatórios agora inclui:
+- Inadimplência, com saldo em aberto e dias de atraso.
+- Vencimentos dos próximos sete dias.
+- Frequência agrupada por modalidade, com presenças, faltas e percentual de presença.
+Os relatórios podem ser exportados para PDF e Excel.
+
+
+
+
+5. Permissões também nos controladores
+As permissões não dependem apenas dos menus visíveis. Os controladores verificam o perfil autenticado antes de autorizar operações.
+- Administrador: acesso completo.
+- Recepção: alunos, matrículas, pagamentos, frequência e ficha do aluno.
+- Professor: consulta de alunos e registro/consulta de frequência.
+Também foram protegidas as operações de usuários, relatórios, financeiro e backup.

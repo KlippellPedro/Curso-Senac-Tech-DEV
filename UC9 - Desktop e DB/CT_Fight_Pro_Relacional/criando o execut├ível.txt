@@ -1,0 +1,76 @@
+Sim! Você consegue transformar o CT Fight Pro, desenvolvido em Python com CustomTkinter, em um programa executável para instalar na máquina do cliente, sem que ele precise instalar Python ou abrir o código-fonte.
+Minha recomendação é gerar um executável para Windows e, depois, criar um instalador profissional com atalho na área de trabalho, ícone próprio e opção de desinstalação.
+Como ficará para o cliente
+
+1. Instalador do CT Fight Pro
+O cliente executa um arquivo como Instalar_CT_Fight_Pro.exe.
+
+
+
+2. Programa instalado
+O sistema fica disponível no menu Iniciar e pode ter um atalho na área de trabalho.
+
+
+
+3. Dados do cliente preservados
+Os cadastros, pagamentos, alunos e frequências precisam ficar em uma pasta de dados persistente, separada dos arquivos do programa.
+
+
+
+1. Preparar o projeto
+Abra o terminal do VS Code na pasta principal do projeto, onde está o arquivo main.py.
+Ative seu ambiente virtual, caso utilize um, e instale o PyInstaller:
+python -m pip install pyinstaller
+
+
+Se o projeto utiliza CustomTkinter e Pillow, confirme também se estão instalados:
+python -m pip install customtkinter pillow
+
+
+2. Gerar o executável
+Na pasta principal do projeto, execute:
+python -m PyInstaller --noconfirm --clean --windowed --onedir --collect-all customtkinter --name "CT Fight Pro" main.py
+
+
+O que cada opção faz:
+Opção	Finalidade
+--noconfirm	Substitui arquivos de compilação anteriores sem pedir confirmação.
+--clean	Limpa arquivos temporários de compilação.
+--windowed	Não abre o terminal junto com a interface gráfica.
+--onedir	Agrupa o executável e suas dependências em uma pasta.
+--collect-all customtkinter	Inclui os recursos necessários do CustomTkinter.
+--name "CT Fight Pro"	Define o nome do programa gerado.
+main.py	Indica o arquivo inicial da aplicação.
+Ao terminar, procure o resultado em:
+dist/CT Fight Pro/
+O arquivo executável ficará dentro dessa pasta. Teste-o antes de distribuir. Não envie apenas o .exe isolado quando utilizar a opção --onedir, pois ele depende dos demais arquivos gerados.
+3. Criar um instalador profissional
+
+
+
+
+
+
+
+
+
+Inno Setup
+Ferramenta que permite criar um instalador .exe para o cliente.
+Você pode configurar:
+- Pasta de instalação.
+- Atalho na área de trabalho.
+- Atalho no menu Iniciar.
+- Ícone personalizado.
+- Opção de desinstalação.
+Acessar o site oficial do Inno Setup
+
+
+4. Atenção especial aos dados do CT Fight Pro
+Como o seu sistema possui cadastros de alunos, matrículas, frequências e pagamentos, há um cuidado essencial antes de distribuí-lo:
+- Não armazene os dados variáveis dentro da pasta de instalação do programa. O Windows pode restringir a gravação de arquivos em Program Files.
+- Se sua classe Persistencia utiliza arquivos JSON, ajuste o caminho para uma pasta de dados persistente, por exemplo, dentro de %LOCALAPPDATA%\CTFightPro para um usuário ou %PROGRAMDATA%\CTFightPro para dados compartilhados entre usuários da máquina.
+- Faça backups e teste se os cadastros continuam existindo após fechar, reabrir, atualizar e reinstalar o programa.
+- Teste em outro computador Windows, de preferência sem Python instalado.
+Se o sistema futuramente precisar ser usado em vários computadores com os mesmos dados, será necessário considerar um banco de dados centralizado ou uma aplicação cliente-servidor.
+Vamos preparar o seu projeto para instalação
+Posso orientar a criação do executável e do instalador usando a estrutura real do seu CT Fight Pro, incluindo imagens, telas e arquivos de persistência.
